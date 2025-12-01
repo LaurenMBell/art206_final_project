@@ -63,7 +63,6 @@ def main():
     cascades_path = cv2.data.haarcascades
     
     cascades = {
-        # I honestly just wanted as many as possible
         'face': cv2.CascadeClassifier(cascades_path + 'haarcascade_frontalface_default.xml'),
         'eye': cv2.CascadeClassifier(cascades_path + 'haarcascade_eye.xml'),
         'smile': cv2.CascadeClassifier(cascades_path + 'haarcascade_smile.xml')

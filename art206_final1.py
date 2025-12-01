@@ -66,24 +66,14 @@ def main():
         # I honestly just wanted as many as possible
         'face': cv2.CascadeClassifier(cascades_path + 'haarcascade_frontalface_default.xml'),
         'eye': cv2.CascadeClassifier(cascades_path + 'haarcascade_eye.xml'),
-        'eye_tree': cv2.CascadeClassifier(cascades_path + 'haarcascade_eye_tree_eyeglasses.xml'),
-        'smile': cv2.CascadeClassifier(cascades_path + 'haarcascade_smile.xml'),
-        'profile_face': cv2.CascadeClassifier(cascades_path + 'haarcascade_profileface.xml'),
-        'full_body': cv2.CascadeClassifier(cascades_path + 'haarcascade_fullbody.xml'),
-        'upper_body': cv2.CascadeClassifier(cascades_path + 'haarcascade_upperbody.xml'),
-        'lower_body': cv2.CascadeClassifier(cascades_path + 'haarcascade_lowerbody.xml'),
+        'smile': cv2.CascadeClassifier(cascades_path + 'haarcascade_smile.xml')
     }
     
     # colors for each section and shape
     colors = {
         'face': (0, 255, 0), # green       
-        'eye': (255, 0, 0), # blue       
-        'eye_tree': (255, 100, 0), # light blue
+        'eye': (255, 0, 0), # blue      
         'smile': (0, 255, 255), # yellow
-        'profile_face': (0, 200, 0), # dark green
-        'full_body': (255, 0, 255), # magenta
-        'upper_body': (128, 0, 255), # purple
-        'lower_body': (0, 128, 255), # orange
     }
     
     # open webcam and give it a chance to load
@@ -169,29 +159,9 @@ def main():
             if random.random() > 0.3:
                 cv2.putText(frame, word, (x, y), 
                            cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
-        
-        # body detection
-        for body_type in ['full_body', 'upper_body', 'lower_body']:
-            if body_type in cascades:
-                detections = cascades[body_type].detectMultiScale(
-                    gray, scaleFactor=1.1, minNeighbors=3, minSize=(30, 30)
-                )
-                for i, (x, y, w, h) in enumerate(detections):
-                    if random.random() > 0.3:
-                        key = f"{body_type}_{i}"
-                        if key not in feature_labels:
-                            current_word = get_random_word(gpt, current_word)
-                            feature_labels[key] = current_word
-                        
-                        cv2.rectangle(frame, (x, y), (x + w, y + h), colors[body_type], 2)
-                        cv2.putText(frame, feature_labels[key], (x, y - 10), 
-                                   cv2.FONT_HERSHEY_SIMPLEX, 0.9, colors[body_type], 2)
-        
+
         # face detection
         faces = cascades['face'].detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30))
-        profile_faces = cascades['profile_face'].detectMultiScale(
-            gray, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30)
-        )
         
         # process frontal faces
         for i, (x, y, w, h) in enumerate(faces):
@@ -223,18 +193,6 @@ def main():
                     cv2.putText(roi_color, feature_labels[key], (ex, ey - 5), 
                                cv2.FONT_HERSHEY_SIMPLEX, 0.5, colors['eye'], 1)
             
-            # eye tree
-            eyes_tree = cascades['eye_tree'].detectMultiScale(roi_gray, scaleFactor=1.1, minNeighbors=10, minSize=(15, 15))
-            for j, (ex, ey, ew, eh) in enumerate(eyes_tree):
-                if random.random() > 0.4: 
-                    key = f"eye_tree_{i}_{j}"
-                    if key not in feature_labels:
-                        current_word = get_random_word(gpt, current_word)
-                        feature_labels[key] = current_word
-                    
-                    cv2.rectangle(roi_color, (ex, ey), (ex + ew, ey + eh), colors['eye_tree'], 1)
-                    cv2.putText(roi_color, feature_labels[key], (ex, ey - 5), 
-                               cv2.FONT_HERSHEY_SIMPLEX, 0.4, colors['eye_tree'], 1)
             
             # detect smile within face
             smiles = cascades['smile'].detectMultiScale(roi_gray, scaleFactor=1.8, minNeighbors=20, minSize=(25, 25))
@@ -248,18 +206,7 @@ def main():
                     cv2.rectangle(roi_color, (sx, sy), (sx + sw, sy + sh), colors['smile'], 2)
                     cv2.putText(roi_color, feature_labels[key], (sx, sy - 5), 
                                cv2.FONT_HERSHEY_SIMPLEX, 0.5, colors['smile'], 1)
-        
-        # process profile faces
-        for i, (x, y, w, h) in enumerate(profile_faces):
-            if random.random() > 0.3:
-                key = f"profile_face_{i}"
-                if key not in feature_labels:
-                    current_word = get_random_word(gpt, current_word)
-                    feature_labels[key] = current_word
-                
-                cv2.rectangle(frame, (x, y), (x + w, y + h), colors['profile_face'], 2)
-                cv2.putText(frame, feature_labels[key], (x, y - 10), 
-                           cv2.FONT_HERSHEY_SIMPLEX, 0.9, colors['profile_face'], 2)
+    
         
         # show the program fame
         cv2.imshow('Art 206 Final Project', frame)

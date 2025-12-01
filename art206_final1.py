@@ -3,7 +3,7 @@ import re
 import random
 import time
 
-# word generator function
+# word generator function (Markov chain)
 def readin(infile):
     prev_word = None
     # ignore the 'gpt', I wrote this part as a simpler program during a previous class
